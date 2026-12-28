@@ -116,7 +116,8 @@ app.post('/ipn', (req, res) => {
     `&payType=${body.payType || ''}` +
     `&requestId=${body.requestId || ''}` +
     `&responseTime=${body.responseTime || ''}` +
-    `&resultCode=${body.resultCode || ''}`;
+    `&resultCode=${body.resultCode ?? ''}` + // 0 = success, so ?? and not ||
+    `&transId=${body.transId ?? ''}`;
 
   const verifySignature = createSignature(rawSignature);
 
@@ -127,7 +128,7 @@ app.post('/ipn', (req, res) => {
 
   // Signature ok - check resultCode (0 success)
   const orderId = body.orderId;
-  const resultCode = parseInt(body.resultCode || -1);
+  const resultCode = Number(body.resultCode ?? -1);
 
   // Find stored order (demo)
   if (orders[orderId]) {
